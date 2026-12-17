@@ -49,3 +49,22 @@ samples=[([([10,15],25),([15],None)],40),([([12,18],None),([],22)],52)]
 assert all(total(g)==n for g,n in samples)
 assert sum(sum(rows) for rows,_ in samples[1][0])!=52
 print("PASS: synthetic corrections")
+
+with tempfile.TemporaryDirectory() as sandbox:
+    def route(q,*args):
+        return json.loads(call("route",q,"--root",sandbox,*args))
+    assert not route("改一个错字")["scanned"]
+    assert route("太费 Token")["action"]=="check_catalog"
+    for name in ("principle-guard-the-context-window","find-skills","correct","ocr","pdf"):
+        folder=pathlib.Path(sandbox)/name
+        folder.mkdir()
+        (folder/"SKILL.md").write_text("---\nname: "+name+"\ndescription: test\n---",encoding="utf8")
+    for phrase in ("消耗太多token","每次都要重复读取文件","上下文太长"):
+        assert route(phrase)["candidates"][0]["name"]=="principle-guard-the-context-window"
+    assert route("总出错")["review"]
+    assert route("找个技能")["candidates"][0]["name"]=="find-skills"
+    assert "ocr" in [h["name"] for h in route("ocr","--gap")["candidates"]]
+    test=route("找技能处理PDF，太费Token，又错了")
+    assert test["read_count"]==5 and len(test["candidates"])<=3
+    assert len(list((base/"references").glob("*.md")))==6
+    print("PASS: direct, fallback, local match, correction, gap, bounded batch")
