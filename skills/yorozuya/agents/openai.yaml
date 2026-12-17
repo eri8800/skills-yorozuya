@@ -1,6 +1,6 @@
 interface:
   display_name: "万事屋"
   short_description: "用你的实际工作教你如何向 AI 说明目标、核对结果并复用做法"
-  default_prompt: "启用 $yorozuya。"
+  default_prompt: "启用 $yorozuya，显示本次对话的启用状态、能做什么和一个例子。"
 
 
