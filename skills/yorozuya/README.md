@@ -1,6 +1,14 @@
-# 万事屋 · Yorozuya 8.1
+# 万事屋 · Yorozuya 0.8.5 beta
 
 把零散的想法整理成能动手做的任务。从用户纠正中提炼经验，再用独立样例检查新做法。核心流程由当前 AI 执行，脚本不调用模型或联网服务。
+
+## 首次体验
+
+把技能包交给支持安装的助手，附上这句话：
+
+> 请安装万事屋，安装后尝试在本次对话启用，告诉我是否启用成功、能做什么，并给一个例子。如果现在不能启用，请告诉我下一步怎么做。
+
+安装器与技能独立，单纯下载不会弹窗。可输入 `$yorozuya` 唤起。
 
 ## 三种接入方式
 
@@ -14,6 +22,8 @@ Load SKILL.md with your host's Agent Skills loader or supply it as working conte
 
 ~~~sh
 python scripts/guide.py guide
+python scripts/guide.py route "太费 Token"
+python scripts/guide.py route "ocr" --gap
 python scripts/guide.py batch pdf spreadsheets --root /path/to/skills
 python scripts/memory.py list
 python tests/smoke.py
@@ -21,7 +31,7 @@ python tests/smoke.py
 
 ## 开发者接口
 
-- guide.py 的 guide 输出 UTF-8 手册，可用 --out 指定新文件。find 和 batch 返回 JSON 候选，支持多次 --root。默认检查 ~/.agents/skills 和 ~/.codex/skills。匹配依靠关键词与有限层级的文件扫描。路径可能包含个人信息，请勿公开日志。
+- guide.py 的 guide 输出 UTF-8 手册，可用 --out 指定新文件。find 和 batch 返回 JSON 候选，支持多次 --root。默认检查用户技能目录和 Codex 插件缓存里各插件版本号最高的技能目录。缓存命中不保证已启用。指定 --root 后只检查指定目录。匹配依靠关键词与有限层级的文件扫描。路径可能包含个人信息，请勿公开日志。
 - memory.py --root 私人目录 list 返回状态。save 名称 draft 从标准输入接收 JSON，字段见 SKILL.md 的本机记忆工具。confirmed 会切换生效版本。show、history、use、pause、forget 分别查询、查看历史、切换、停用和删除。不要用真实用户库跑测试。
 - compare.py 从标准输入读取 JSON，输出候选或保留决定。可运行的输入样例见 tests/smoke.py。它不会自行执行候选代码或更改默认方案。
 - 贡献时请使用虚构数据，附复现步骤和回归测试，运行上面的 smoke.py。不同宿主的授权、联网及加载方式需分别验证。
@@ -31,3 +41,9 @@ python tests/smoke.py
 默认记忆是 ~/.skill-seed 下的明文 SQLite 文件。每个用户应有独立且受权限保护的目录。脚本假定调用者有本机权限，不负责身份验证。线上多用户部署须先实现隔离、授权和审计。请勿提交数据库、私有技能、凭据或业务原件。
 
 MIT，见 LICENSE。设计参考了 pstack 的复盘、需求复述和纠错思路。无需安装 pstack。详见 [使用说明](使用说明.md)。
+
+## 按需查找
+
+保留 references 目录。route 只在本地匹配任务短语，最多列出三个候选。缺口明确时用 --gap，非默认技能目录可用 --root。返回的外部链接是静态线索，查证和联网搜索由当前助手按权限执行。命令不会安装技能或调用第三方程序。灵感来自 [Find Skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills) 和 [Context Optimization](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/main/skills/context-optimization)。
+
+助手是否发起命令取决于宿主和模型。无 Python 时仍可依据入口说明手动匹配。缩短入口不代表每个任务都能减少总消耗。
