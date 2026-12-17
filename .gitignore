@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.sqlite*
+.skill-seed/
+.env
+.venv/
+*.log
